@@ -27,7 +27,8 @@ npm install && npm test   # Fable → JS (`pretest` compiles into js-build/), or
 npx mocha js-build/tests/ExpectoTests/Main.fs.js -g "D exp"   # one test
 
 dotnet fable tests/ExpectoTests --lang python -o py-build/tests/ExpectoTests \
-  && python3 py-build/tests/ExpectoTests/main.py               # Fable → Python
+  && uv run --no-project --with fable-library==5.0.0 \
+       python3 py-build/tests/ExpectoTests/main.py             # Fable → Python
 
 dotnet pack -c Release -o <out>
 ```
@@ -59,7 +60,10 @@ Guard with `#if !FABLE_COMPILER` (.NET), `#if FABLE_COMPILER_JAVASCRIPT`, and
 - `tests/WldMr.Numerics.LinAlg.Tests` — .NET only. Expecto + FsCheck, with custom `Gen`s (`genSquareMatrix`, `genUpperTriangular`, …) registered through a `MatGenerator` arbitrary.
 - `tests/WldMr.Numerics.DiffSharp.Checks` — .NET only. FsCheck.NUnit `[<Property>]` comparing the Lite backend against reference implementations. Six are `[<Ignore("Not implemented")>]` (`Det_M`, `Inverse_M`, `SolveSymmetric_M_V`, reshape/mul variants) — expect them in the skipped count.
 
-CI runs the JS and .NET tests; **the Python target is not in CI**.
+CI runs the JS and .NET tests; **the Python target is not in CI**. Fable 5 no longer emits
+`fable_library` into `fable_modules`: it comes from PyPI, and its `fable-library` pin moves in
+lockstep with the Fable tool version. Under Fable 5.0.0 (and up to at least 5.28.0) the Python
+output does not run yet (Fable Python-backend bugs; see the commit that moved the tool to 5.0.0).
 
 ## Architecture notes
 
